@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LendelSell | Owner Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        :root {
+            --white: #ffffff;
+            --off-white: #faf9f7;
+            --gold: #b8995a;
+            --gold-light: #f4f0e6;
+            --text-dark: #1a1a1a;
+            --text-muted: #888888;
+            --border: #eeeeee;
+            --sidebar-width: 260px;
+            --transition: all 0.3s ease;
+            --shadow: 0 4px 20px rgba(0,0,0,0.04);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Jost', sans-serif;
+        }
+
+        body {
+            background-color: var(--off-white);
+            color: var(--text-dark);
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* --- Sidebar --- */
+        aside {
+            width: var(--sidebar-width);
+            background: var(--white);
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            height: 100vh;
+            z-index: 100;
+        }
+
+        .sidebar-logo {
+            padding: 30px;
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.4rem;
+            letter-spacing: 3px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .nav-list {
+            padding: 20px 0;
+            flex-grow: 1;
+        }
+
+        .nav-item {
+            padding: 12px 30px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+            color: var(--text-muted);
+            transition: var(--transition);
+            border-left: 3px solid transparent;
+            font-size: 0.95rem;
+        }
+
+        .nav-item i { width: 18px; }
+
+        .nav-item:hover {
+            color: var(--gold);
+            background: var(--gold-light);
+        }
+
+        .nav-item.active {
+            color: var(--text-dark);
+            background: var(--gold-light);
+            border-left-color: var(--gold);
+            font-weight: 500;
+        }
+
+        .owner-profile {
+            padding: 20px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .avatar-circle {
+            width: 40px;
+            height: 40px;
+            background: var(--gold);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 0.8rem;
+        }
+
+        .profile-info h4 { font-size: 0.9rem; }
+        .profile-info p { font-size: 0.75rem; color: var(--text-muted); }
+
+        /* --- Main Content --- */
+        main {
+            margin-left: var(--sidebar-width);
+            flex-grow: 1;
+            width: calc(100% - var(--sidebar-width));
+        }
+
+        header {
+            height: 70px;
+            background: var(--white);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 40px;
+            position: sticky;
+            top: 0;
+            z-index: 90;
+        }
+
+        header h2 {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.6rem;
+            letter-spacing: 1px;
+        }
+
+        .header-tools {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .notif-badge {
+            position: relative;
+            cursor: pointer;
+        }
+
+        .badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: var(--gold);
+            color: white;
+            font-size: 10px;
+            padding: 2px 5px;
+            border-radius: 10px;
+        }
+
+        .content-body {
+            padding: 40px;
+            display: none; /* Hidden by default, toggled via JS */
+            animation: fadeIn 0.4s ease;
+        }
+
+        .content-body.active { display: block; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* --- Stats Row --- */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+
+        .stat-card {
+            background: var(--white);
+            padding: 25px;
+            border-radius: 2px;
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow);
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .stat-card i { color: var(--gold); margin-bottom: 5px; }
+        .stat-card span { color: var(--text-muted); font-size: 0.85rem; text-transform: uppercase; letter-spacing: 1px; }
+        .stat-card h3 { font-size: 1.8rem; font-weight: 500; }
+
+        /* --- Tables --- */
+        .section-card {
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-radius: 2px;
+            box-shadow: var(--shadow);
+            margin-bottom: 40px;
+        }
+
+        .card-header {
+            padding: 20px 30px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            text-align: left;
+            padding: 15px 30px;
+            background: var(--off-white);
+            color: var(--text-muted);
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        td {
+            padding: 15px 30px;
+            border-bottom: 1px solid var(--border);
+            font-size: 0.9rem;
+            vertical-align: middle;
+        }
+
+        tr:nth-child(even) { background-color: #fafafa; }
+        tr:hover { background-color: var(--gold-light); }
+
+        .badge-status {
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+
+        .status-new { background: #fff8e1; color: #b8995a; }
+        .status-replied { background: #e8f5e9; color: #2e7d32; }
+        .status-closed { background: #f5f5f5; color: #757575; }
+        .status-available { background: #e8f5e9; color: #2e7d32; }
+        .status-reserved { background: #fff3e0; color: #ef6c00; }
+
+        .btn-gold-outline {
+            padding: 8px 16px;
+            border: 1px solid var(--gold);
+            background: transparent;
+            color: var(--gold);
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: var(--transition);
+        }
+
+        .btn-gold-outline:hover {
+            background: var(--gold);
+            color: white;
+        }
+
+        .action-icons {
+            display: flex;
+            gap: 10px;
+            color: var(--text-muted);
+        }
+
+        .action-icons i { cursor: pointer; transition: 0.2s; }
+        .action-icons i:hover { color: var(--gold); }
+        .action-icons .delete:hover { color: #d32f2f; }
+
+        .product-img {
+            width: 50px;
+            height: 50px;
+            object-fit: contain;
+            background: var(--off-white);
+        }
+
+        /* --- Modal --- */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(255,255,255,0.8);
+            backdrop-filter: blur(4px);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal {
+            background: var(--white);
+            width: 500px;
+            padding: 40px;
+            border: 1px solid var(--gold);
+            box-shadow: 0 20px 50px rgba(0,0,0,0.1);
+        }
+
+        .modal h3 { font-family: 'Cormorant Garamond', serif; font-size: 1.8rem; margin-bottom: 20px; }
+        .quote-block {
+            background: var(--off-white);
+            padding: 15px;
+            border-left: 3px solid var(--gold);
+            margin-bottom: 20px;
+            font-size: 0.9rem;
+            font-style: italic;
+        }
+
+        textarea {
+            width: 100%;
+            height: 120px;
+            padding: 15px;
+            border: 1px solid var(--border);
+            margin-bottom: 20px;
+            resize: none;
+        }
+
+        .modal-btns { display: flex; gap: 15px; }
+        .btn-gold { background: var(--gold); color: white; border: none; padding: 12px 25px; cursor: pointer; }
+
+        /* Responsive Mobile Toggle */
+        #mobile-toggle { display: none; cursor: pointer; }
+        @media (max-width: 768px) {
+            aside { transform: translateX(-100%); transition: transform 0.3s ease; }
+            aside.open { transform: translateX(0); }
+            main { margin-left: 0; width: 100%; }
+            #mobile-toggle { display: block; }
+            .stats-grid { grid-template-columns: 1fr 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <aside id="sidebar">
+        <div class="sidebar-logo">
+            <i data-lucide="crown"></i> DELSELL
+        </div>
+        <div class="nav-list">
+            <div class="nav-item active" onclick="showSection('overview', this)">
+                <i data-lucide="layout-dashboard"></i> Dashboard Overview
+            </div>
+            <div class="nav-item" onclick="showSection('products', this)">
+                <i data-lucide="package"></i> Product Management
+            </div>
+            <div class="nav-item" onclick="showSection('messages', this)">
+                <i data-lucide="message-square"></i> Customer Messages
+            </div>
+            <div class="nav-item" onclick="showSection('sales', this)">
+                <i data-lucide="bar-chart-3"></i> Sales Summary
+            </div>
+            <div class="nav-item" onclick="showSection('settings', this)">
+                <i data-lucide="settings"></i> Settings
+            </div>
+        </div>
+        <div class="owner-profile">
+            <div class="avatar-circle">LS</div>
+            <div class="profile-info">
+                <h4>Lendel Santos</h4>
+                <p>Store Owner</p>
+            </div>
+        </div>
+    </aside>
+
+    <main>
+        <header>
+            <div style="display: flex; align-items: center; gap: 15px;">
+                <i data-lucide="menu" id="mobile-toggle" onclick="document.getElementById('sidebar').classList.toggle('open')"></i>
+                <h2 id="page-title">Dashboard Overview</h2>
+            </div>
+            <div class="header-tools">
+                <div class="notif-badge">
+                    <i data-lucide="bell"></i>
+                    <span class="badge">3</span>
+                </div>
+                <div class="avatar-circle" style="width: 32px; height: 32px; font-size: 0.7rem;">LS</div>
+                <i data-lucide="chevron-down" style="width: 16px; cursor: pointer;"></i>
+            </div>
+        </header>
+
+        <div id="overview" class="content-body active">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <i data-lucide="watch"></i>
+                    <span>Total Products</span>
+                    <h3>24</h3>
+                </div>
+                <div class="stat-card">
+                    <i data-lucide="clock"></i>
+                    <span>Pending Inquiries</span>
+                    <h3>7</h3>
+                </div>
+                <div class="stat-card">
+                    <i data-lucide="mail"></i>
+                    <span>Messages Today</span>
+                    <h3>3</h3>
+                </div>
+                <div class="stat-card">
+                    <i data-lucide="trending-up"></i>
+                    <span>Month Inquiries</span>
+                    <h3>41</h3>
+                </div>
+            </div>
+
+            <div class="section-card">
+                <div class="card-header">
+                    <h3>Recent Inquiries</h3>
+                    <button class="btn-gold-outline" onclick="showSection('messages')">View All</button>
+                </div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Buyer</th>
+                            <th>Watch</th>
+                            <th>Status</th>
+                            <th>Date</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Juan dela Cruz</td>
+                            <td>Rolex Submariner</td>
+                            <td><span class="badge-status status-new">New</span></td>
+                            <td>Apr 10, 2026</td>
+                        </tr>
+                        <tr>
+                            <td>Maria Clara</td>
+                            <td>Patek Nautilus</td>
+                            <td><span class="badge-status status-replied">Replied</span></td>
+                            <td>Apr 09, 2026</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div id="products" class="content-body">
+            <div class="section-card">
+                <div class="card-header">
+                    <h3>My Products</h3>
+                    <button class="btn-gold-outline">+ Add New Watch</button>
+                </div>
+                <table id="product-table">
+                    <thead>
+                        <tr>
+                            <th>Image</th>
+                            <th>Brand</th>
+                            <th>Model</th>
+                            <th>Price</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><img src="/image/pic1.png" class="product-img"></td>
+                            <td>Rolex</td>
+                            <td>Submariner Date</td>
+                            <td>₱ 748,000</td>
+                            <td><span class="badge-status status-available">Available</span></td>
+                            <td class="action-icons">
+                                <i data-lucide="pencil"></i>
+                                <i data-lucide="eye"></i>
+                                <i data-lucide="trash-2" class="delete"></i>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td><img src="/image/pic2.png" class="product-img"></td>
+                            <td>Rolex</td>
+                            <td>Datejust 41</td>
+                            <td>₱ 520,000</td>
+                            <td><span class="badge-status status-reserved">Reserved</span></td>
+                            <td class="action-icons">
+                                <i data-lucide="pencil"></i>
+                                <i data-lucide="eye"></i>
+                                <i data-lucide="trash-2" class="delete"></i>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+                <div style="padding: 20px; text-align: center; color: var(--text-muted); font-size: 0.8rem;">
+                    Previous — Page 1 of 2 — Next
+                </div>
+            </div>
+        </div>
+
+        <div id="messages" class="content-body">
+            <div class="section-card">
+                <div class="card-header">
+                    <h3>Customer Inquiries</h3>
+                </div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Buyer Name</th>
+                            <th>Watch Chosen</th>
+                            <th>Message</th>
+                            <th>Date</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Juan dela Cruz</td>
+                            <td>Rolex Submariner</td>
+                            <td>"Is this still available? Can I reserve this unit?"</td>
+                            <td>Apr 10, 2026</td>
+                            <td><span class="badge-status status-new">New</span></td>
+                            <td><button class="btn-gold-outline" onclick="openReplyModal('Juan dela Cruz', 'Rolex Submariner', 'Is this still available?')">Reply</button></td>
+                        </tr>
+                        <tr>
+                            <td>Elena Roces</td>
+                            <td>Omega Seamaster</td>
+                            <td>"Do you offer installments via credit card?"</td>
+                            <td>Apr 08, 2026</td>
+                            <td><span class="badge-status status-replied">Replied</span></td>
+                            <td><button class="btn-gold-outline">View</button></td>
+                        </tr>
+                        <tr>
+                            <td>Marco Polo</td>
+                            <td>AP Royal Oak</td>
+                            <td>"Meetup at Shangri-La Mall tomorrow?"</td>
+                            <td>Apr 07, 2026</td>
+                            <td><span class="badge-status status-closed">Closed</span></td>
+                            <td><button class="btn-gold-outline">History</button></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <div id="sales" class="content-body">
+            <div class="section-card" style="padding: 50px; text-align: center;">
+                <i data-lucide="bar-chart-3" style="width: 50px; height: 50px; color: var(--gold); margin-bottom: 20px;"></i>
+                <h3>Sales Reports</h3>
+                <p style="color: var(--text-muted);">Detailed analytics will be available in the Q3 Update.</p>
+            </div>
+        </div>
+    </main>
+
+    <div class="modal-overlay" id="replyModal">
+        <div class="modal">
+            <h3>Send Reply</h3>
+            <p id="modal-target" style="margin-bottom: 5px; font-weight: 500;"></p>
+            <div class="quote-block" id="modal-quote"></div>
+            <textarea placeholder="Type your elegant response here..."></textarea>
+            <div class="modal-btns">
+                <button class="btn-gold" onclick="closeModal()">Send Reply</button>
+                <button class="btn-gold-outline" onclick="closeModal()" style="border-color: #ddd; color: #888;">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Initialize Icons
+        lucide.createIcons();
+
+        // Tab Switching Logic
+        function showSection(sectionId, element) {
+            // Hide all sections
+            document.querySelectorAll('.content-body').forEach(section => {
+                section.classList.remove('active');
+            });
+            // Show target
+            document.getElementById(sectionId).classList.add('active');
+            
+            // Update Title
+            const titles = {
+                'overview': 'Dashboard Overview',
+                'products': 'Product Management',
+                'messages': 'Customer Messages',
+                'sales': 'Sales Summary',
+                'settings': 'Account Settings'
+            };
+            document.getElementById('page-title').innerText = titles[sectionId];
+
+            // Update Sidebar Active State
+            if(element) {
+                document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
+                element.classList.add('active');
+            }
+
+            // Close mobile sidebar if open
+            document.getElementById('sidebar').classList.remove('open');
+        }
+
+        // Modal Logic
+        function openReplyModal(name, watch, msg) {
+            document.getElementById('modal-target').innerText = `To: ${name} re: ${watch}`;
+            document.getElementById('modal-quote').innerText = `"${msg}"`;
+            document.getElementById('replyModal').style.display = 'flex';
+        }
+
+        function closeModal() {
+            document.getElementById('replyModal').style.display = 'none';
+        }
+    </script>
+</body>
+</html>
